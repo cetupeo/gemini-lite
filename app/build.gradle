@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+    localPropsFile.withInputStream { localProps.load(it) }
+}
+
+android {
+    namespace 'org.geminilite'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "org.geminilite.app"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        resourceConfigurations += ['ru', 'en']
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = localProps.getProperty("RELEASE_STORE_FILE", System.getenv("RELEASE_STORE_FILE") ?: "")
+            if (ksPath && file(ksPath).exists()) {
+                storeFile file(ksPath)
+                storePassword localProps.getProperty("RELEASE_STORE_PASSWORD", System.getenv("RELEASE_STORE_PASSWORD") ?: "")
+                keyAlias localProps.getProperty("RELEASE_KEY_ALIAS", System.getenv("RELEASE_KEY_ALIAS") ?: "")
+                keyPassword localProps.getProperty("RELEASE_KEY_PASSWORD", System.getenv("RELEASE_KEY_PASSWORD") ?: "")
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            def hasKeystore = signingConfigs.release.storeFile != null && signingConfigs.release.storeFile.exists()
+            signingConfig hasKeystore ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    // ZERO external dependencies -> APK < 100 KB, RAM ~12 MB on Android 7!
+}

@@ -1,0 +1,4 @@
+-optimizationpasses 5
+-allowaccessmodification
+-repackageclasses 'gl'
+-keep public class * extends android.app.Activity
